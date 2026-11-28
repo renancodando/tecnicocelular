@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{nomeCompleto}} — reparo de celular com microssolda e termografia</title>
+    <meta name="description" content="{{descricao}}" />
+    <meta name="theme-color" content="#ECECE7" />
+    <link rel="canonical" href="{{url}}" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="{{nomeCompleto}} — microcirurgia para celulares" />
+    <meta property="og:description" content="{{descricao}}" />
+    <meta property="og:url" content="{{url}}" />
+    <meta property="og:image" content="{{url}}/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--@jsonld-->
+    <!-- feito pela RNCWEB -->
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <div class="carregador" aria-hidden="true">
+      <div class="carregador__nucleo">
+        <span class="carregador__marca">Ω</span>
+        <ol class="carregador__log mono">
+          <li>calibrando estação de retrabalho</li>
+          <li>aquecendo câmera térmica</li>
+          <li>aterrando bancada ESD</li>
+        </ol>
+        <span class="carregador__pct mono">000</span>
+      </div>
+      <div class="carregador__barra"></div>
+    </div>
+
+    <canvas class="palco" aria-hidden="true"></canvas>
+    <div class="etiqueta-3d mono" aria-hidden="true"><i></i><span></span></div>
+
+    <header class="nav">
+      <a class="nav__marca" href="#topo" aria-label="{{nomeCompleto}}, início">
+        <span class="nav__simbolo">Ω</span><span>{{nome}}</span><span class="nav__sub mono">lab</span>
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a href="#anatomia">Anatomia</a>
+        <a href="#servicos">Serviços</a>
+        <a href="#simulador">Orçamento</a>
+        <a href="#processo">Processo</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <a class="botao botao--mini nav__cta" data-whats="Olá! Quero um orçamento." href="https://wa.me/{{whatsapp}}" data-magnetico>
+        <span class="status-ponto"></span><span data-status-curto>WhatsApp</span>
+      </a>
+      <button class="nav__menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel"><span></span><span></span></button>
+    </header>
+
+    <div class="menu-movel" id="menu-movel" hidden>
+      <nav aria-label="Menu móvel">
+        <a href="#anatomia"><span class="mono">01</span>Anatomia</a>
+        <a href="#termografia"><span class="mono">02</span>Termografia</a>
+        <a href="#servicos"><span class="mono">03</span>Serviços</a>
+        <a href="#simulador"><span class="mono">04</span>Orçamento</a>
+        <a href="#processo"><span class="mono">05</span>Processo</a>
+        <a href="#contato"><span class="mono">06</span>Contato</a>
+      </nav>
+      <a class="botao" data-whats="Olá! Quero um orçamento." href="https://wa.me/{{whatsapp}}">Chamar no WhatsApp</a>
+    </div>
+
+    <main id="conteudo">
+      <section class="heroi" id="topo" data-tema="claro">
+        <div class="heroi__mira heroi__mira--a" aria-hidden="true"></div>
+        <div class="heroi__mira heroi__mira--b" aria-hidden="true"></div>
+        <div class="heroi__mira heroi__mira--c" aria-hidden="true"></div>
+        <div class="container heroi__grade">
+          <div class="heroi__texto">
+            <p class="selo mono" data-status><span class="status-ponto"></span><span data-status-texto>Verificando horário…</span></p>
+            <h1 class="heroi__titulo" data-dividir>Microcirurgia<br /> <em>para celulares.</em></h1>
+            <p class="heroi__sub" data-surgir>
+              Laboratório de microeletrônica em {{endereco.bairro}}. Tela e bateria em menos de uma hora, e conserto de placas que outras
+              assistências condenaram.
+            </p>
+            <div class="heroi__acoes" data-surgir>
+              <a class="botao" href="#simulador" data-magnetico><span><span class="so-desktop">Simular o</span><span class="so-movel">O</span>rçamento</span> <span class="botao__seta">→</span></a>
+              <a class="botao botao--fantasma" data-whats="Olá! Meu celular precisa de reparo." href="https://wa.me/{{whatsapp}}" data-magnetico><span class="so-desktop">Falar com um técnico</span><span class="so-movel">WhatsApp</span></a>
+            </div>
+          </div>
+        </div>
+        <div class="container heroi__rodape">
+          <dl class="metricas">
+            <div><dt class="mono">reparos</dt><dd data-contar="{{numeros.reparos}}">0</dd></div>
+            <div><dt class="mono">aprovação</dt><dd data-contar="{{numeros.aprovacao}}" data-sufixo="%" data-casas="1">0</dd></div>
+            <div><dt class="mono">tempo médio</dt><dd data-contar="{{numeros.minutosMedios}}" data-sufixo=" min">0</dd></div>
+            <div><dt class="mono">garantia</dt><dd data-contar="{{garantiaDias}}" data-sufixo=" dias">0</dd></div>
+          </dl>
+          <a class="rolar mono" href="#anatomia"><span class="rolar__trilho"><i></i></span>role para desmontar</a>
+        </div>
+      </section>
+
+      <div class="faixa-marcas" aria-label="Marcas atendidas">
+        <div class="marquee"><div class="marquee__trilho">
+          <span>Apple</span><i>Ω</i><span>Samsung</span><i>Ω</i><span>Motorola</span><i>Ω</i><span>Xiaomi</span><i>Ω</i><span>Google Pixel</span><i>Ω</i><span>Realme</span><i>Ω</i><span>Asus</span><i>Ω</i><span>OnePlus</span><i>Ω</i>
+          <div class="marquee__clone" aria-hidden="true"><span>Apple</span><i>Ω</i><span>Samsung</span><i>Ω</i><span>Motorola</span><i>Ω</i><span>Xiaomi</span><i>Ω</i><span>Google Pixel</span><i>Ω</i><span>Realme</span><i>Ω</i><span>Asus</span><i>Ω</i><span>OnePlus</span><i>Ω</i></div>
+        </div></div>
+      </div>
+
+      <section class="anatomia" id="anatomia" data-tema="escuro" aria-labelledby="anatomia-titulo">
+        <div class="anatomia__fixo">
+          <div class="container anatomia__grade">
+            <div class="anatomia__painel">
+              <p class="rotulo mono">Anatomia <span data-anatomia-contador>01</span> / 06</p>
+              <h2 class="titulo-secao" id="anatomia-titulo">Tudo o que cabe em <em>8 milímetros.</em></h2>
+              <ol class="passos">
+                <li class="passo" data-passo="0">
+                  <h3>Vidro e display OLED</h3>
+                  <p>Painel laminado ao vidro. Trocamos o conjunto, calibramos a cor e transferimos o sensor de proximidade.</p>
+                  <p class="passo__meta mono"><span>~40 min</span><span>a partir de R$ 170</span></p>
+                </li>
+                <li class="passo" data-passo="1">
+                  <h3>Chassi e estrutura</h3>
+                  <p>Desempeno a frio, troca de botões e de aro amassado sem comprometer a vedação.</p>
+                  <p class="passo__meta mono"><span>~60 min</span><span>a partir de R$ 180</span></p>
+                </li>
+                <li class="passo" data-passo="2">
+                  <h3>Bateria</h3>
+                  <p>Células ciclo zero com número de série. A saúde aparece correta no sistema, sem alerta de peça.</p>
+                  <p class="passo__meta mono"><span>~30 min</span><span>a partir de R$ 80</span></p>
+                </li>
+                <li class="passo" data-passo="3">
+                  <h3>Placa lógica</h3>
+                  <p>Microssolda sob microscópio: reballing de CI, troca de PMIC e reconstrução de trilhas rompidas.</p>
+                  <p class="passo__meta mono"><span>~24 h</span><span>a partir de R$ 300</span></p>
+                </li>
+                <li class="passo" data-passo="4">
+                  <h3>Câmeras e traseira</h3>
+                  <p>Módulos com estabilização testada e vidro traseiro removido a laser, sem desmontar o resto.</p>
+                  <p class="passo__meta mono"><span>~50 min</span><span>a partir de R$ 120</span></p>
+                </li>
+                <li class="passo" data-passo="5">
+                  <h3>Montado e lacrado</h3>
+                  <p>Vedação nova, 32 testes automatizados e lacre de garantia. Volta como saiu da fábrica.</p>
+                  <p class="passo__meta mono"><span>{{garantiaDias}} dias de garantia</span></p>
+                </li>
+              </ol>
+              <div class="anatomia__progresso" aria-hidden="true"><i></i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="termo" id="termografia" data-tema="escuro" aria-labelledby="termo-titulo">
+        <div class="container termo__grade">
+          <div class="termo__texto">
+            <p class="rotulo mono">Termografia</p>
+            <h2 class="titulo-secao" id="termo-titulo" data-dividir>Achamos o curto antes do <em>primeiro parafuso.</em></h2>
+            <p data-surgir>Componente em curto esquenta antes de queimar. Passe a lente térmica sobre a placa e encontre o defeito do jeito que nossos técnicos fazem.</p>
+            <dl class="termo__leitura mono" data-surgir>
+              <div><dt>ponto</dt><dd data-termo-ponto>—</dd></div>
+              <div><dt>máxima</dt><dd data-termo-max>—</dd></div>
+              <div class="termo__status"><dt>status</dt><dd data-termo-status>Procurando anomalia…</dd></div>
+            </dl>
+            <button class="botao botao--fantasma botao--claro" data-termo-alternar aria-pressed="false">Ver placa inteira em térmico</button>
+          </div>
+          <div class="termo__visor" data-surgir>
+            <canvas class="termo__canvas" role="img" aria-label="Placa lógica com câmera térmica interativa. O ponto mais quente é o CI de energia."></canvas>
+            <div class="termo__hud mono" aria-hidden="true">
+              <span>IR · 320×240</span><span>ε 0,95</span><span data-termo-relogio>00:00:00</span>
+            </div>
+            <div class="termo__escala mono" aria-hidden="true"><span>28°</span><i></i><span>82°</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="servicos" id="servicos" data-tema="claro" aria-labelledby="servicos-titulo">
+        <div class="container">
+          <div class="cabecalho-secao">
+            <p class="rotulo mono">Serviços</p>
+            <h2 class="titulo-secao" id="servicos-titulo" data-dividir>Nove especialidades. <em>Um só padrão.</em></h2>
+            <p class="cabecalho-secao__texto" data-surgir>Preços de referência para aparelhos de entrada com peça compatível. O valor exato do seu modelo sai no simulador.</p>
+          </div>
+          <div class="servicos__grade">
+            <!--@servicos-->
+          </div>
+
+          <div class="comparador" data-surgir>
+            <div class="comparador__texto">
+              <p class="rotulo mono">Antes / depois</p>
+              <h3 class="titulo-medio">Arraste. <em>Quarenta minutos</em> separam as duas telas.</h3>
+              <p>Display trincado, linha verde e mancha de OLED. Mesmo aparelho, depois da troca com peça premium.</p>
+            </div>
+            <div class="comparador__aparelho" style="--corte: 50%">
+              <div class="tela-demo tela-demo--depois">
+                <span class="tela-demo__hora" data-hora>10:08</span><span class="tela-demo__data" data-data>sábado</span>
+              </div>
+              <div class="tela-demo tela-demo--antes" aria-hidden="true">
+                <span class="tela-demo__hora" data-hora>10:08</span><span class="tela-demo__data" data-data>sábado</span>
+                <svg class="tela-demo__trincas" viewBox="0 0 300 620" preserveAspectRatio="none"></svg>
+                <i class="tela-demo__linha"></i><i class="tela-demo__mancha"></i>
+              </div>
+              <span class="comparador__alca" aria-hidden="true"><i>‹ ›</i></span>
+              <span class="comparador__selo comparador__selo--antes mono">antes</span>
+              <span class="comparador__selo comparador__selo--depois mono">depois</span>
+              <input class="comparador__controle" type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois da troca de tela" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="simulador" id="simulador" data-tema="escuro" aria-labelledby="sim-titulo">
+        <div class="container">
+          <div class="cabecalho-secao">
+            <p class="rotulo mono">Orçamento instantâneo</p>
+            <h2 class="titulo-secao" id="sim-titulo" data-dividir>Seu preço em <em>vinte segundos.</em></h2>
+          </div>
+          <div class="sim">
+            <form class="sim__form" novalidate>
+              <fieldset class="sim__etapa">
+                <legend><span class="mono">01</span>Marca</legend>
+                <div class="pilulas" data-sim-marcas></div>
+              </fieldset>
+              <fieldset class="sim__etapa" data-sim-etapa-modelo disabled>
+                <legend><span class="mono">02</span>Modelo</legend>
+                <div class="pilulas" data-sim-modelos><p class="sim__vazio">Escolha a marca primeiro.</p></div>
+              </fieldset>
+              <fieldset class="sim__etapa" data-sim-etapa-servico disabled>
+                <legend><span class="mono">03</span>O que aconteceu? <small>pode marcar mais de um</small></legend>
+                <div class="pilulas pilulas--sintomas" data-sim-servicos></div>
+              </fieldset>
+              <fieldset class="sim__etapa" data-sim-etapa-qualidade hidden>
+                <legend><span class="mono">04</span>Qualidade da peça</legend>
+                <div class="segmentado" data-sim-qualidades></div>
+                <p class="sim__nota" data-sim-nota-qualidade></p>
+              </fieldset>
+            </form>
+            <aside class="sim__resultado" aria-live="polite">
+              <p class="rotulo mono">Estimativa</p>
+              <p class="sim__aparelho" data-sim-aparelho>Nenhum aparelho selecionado</p>
+              <ul class="sim__itens" data-sim-itens></ul>
+              <div class="sim__total">
+                <span class="mono">faixa estimada</span>
+                <strong data-sim-total>R$ 0</strong>
+              </div>
+              <dl class="sim__extras mono">
+                <div><dt>prazo</dt><dd data-sim-prazo>—</dd></div>
+                <div><dt>garantia</dt><dd>{{garantiaDias}} dias</dd></div>
+                <div><dt>diagnóstico</dt><dd>grátis</dd></div>
+              </dl>
+              <a class="botao botao--cheio" data-sim-enviar href="https://wa.me/{{whatsapp}}" aria-disabled="true" target="_blank" rel="noopener">Enviar no WhatsApp <span class="botao__seta">→</span></a>
+              <p class="sim__aviso">Valor final confirmado após diagnóstico gratuito. Sem surpresa: nada é feito sem sua aprovação.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="processo" id="processo" data-tema="claro" aria-labelledby="processo-titulo">
+        <div class="processo__fixo">
+          <div class="container processo__cabecalho">
+            <p class="rotulo mono">Processo</p>
+            <h2 class="titulo-secao" id="processo-titulo" data-dividir>Do balcão à bancada, <em>sem caixa-preta.</em></h2>
+          </div>
+          <div class="processo__trilho">
+            <ol class="processo__lista">
+              <li class="etapa"><span class="etapa__num mono">01</span><h3>Recepção com laudo</h3><p>Fotografamos o aparelho em 6 ângulos e registramos tudo na ordem de serviço.</p></li>
+              <li class="etapa"><span class="etapa__num mono">02</span><h3>Diagnóstico em 20 min</h3><p>Termografia, fonte de bancada e medição de consumo apontam a causa real.</p></li>
+              <li class="etapa"><span class="etapa__num mono">03</span><h3>Orçamento no WhatsApp</h3><p>Você recebe fotos, vídeo do defeito e opções de peça. Aprova com um toque.</p></li>
+              <li class="etapa"><span class="etapa__num mono">04</span><h3>Reparo em bancada ESD</h3><p>Ambiente antiestático, microscópio estéreo e peças com número de série.</p></li>
+              <li class="etapa"><span class="etapa__num mono">05</span><h3>32 testes de saída</h3><p>Do touch ao 5G, tudo é testado e o relatório vai junto com o aparelho.</p></li>
+              <li class="etapa"><span class="etapa__num mono">06</span><h3>Retirada ou entrega</h3><p>Lacre de garantia e entrega por motoboy rastreada em tempo real.</p></li>
+            </ol>
+          </div>
+          <div class="container"><div class="processo__barra" aria-hidden="true"><i></i></div></div>
+        </div>
+      </section>
+
+      <section class="rastreio" id="rastreio" data-tema="escuro" aria-labelledby="rastreio-titulo">
+        <div class="container rastreio__grade">
+          <div>
+            <p class="rotulo mono">Ordem de serviço</p>
+            <h2 class="titulo-medio" id="rastreio-titulo">Acompanhe seu reparo <em>em tempo real.</em></h2>
+            <form class="rastreio__form" data-rastreio>
+              <label class="visualmente-oculto" for="codigo-os">Código da ordem de serviço</label>
+              <input id="codigo-os" name="codigo" class="mono" placeholder="OHM-0000" autocomplete="off" spellcheck="false" maxlength="8" />
+              <button class="botao" type="submit">Rastrear</button>
+            </form>
+            <p class="rastreio__dica mono">Demonstração: <button type="button" data-codigo="OHM-4821">OHM-4821</button> <button type="button" data-codigo="OHM-3307">OHM-3307</button> <button type="button" data-codigo="OHM-1150">OHM-1150</button></p>
+          </div>
+          <div class="rastreio__resultado" data-rastreio-resultado aria-live="polite">
+            <p class="rastreio__vazio mono">Digite o código impresso no seu comprovante.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="laboratorio" id="laboratorio" data-tema="claro" aria-labelledby="lab-titulo">
+        <div class="container laboratorio__grade">
+          <div>
+            <p class="rotulo mono">Laboratório, não balcão</p>
+            <h2 class="titulo-secao" id="lab-titulo" data-dividir>Nada sai daqui sem passar em <em>32 testes.</em></h2>
+            <ul class="equipamentos" data-surgir>
+              <li><span class="mono">45×</span>Microscópio estéreo trinocular</li>
+              <li><span class="mono">IR</span>Câmera térmica de bancada</li>
+              <li><span class="mono">ESD</span>Bancadas e pulseiras antiestáticas</li>
+              <li><span class="mono">BGA</span>Estação de retrabalho por ar quente</li>
+              <li><span class="mono">DC</span>Fonte de bancada com leitura de consumo</li>
+              <li><span class="mono">UV</span>Laser para vidro traseiro</li>
+            </ul>
+          </div>
+          <div class="checklist">
+            <div class="checklist__topo mono"><span>relatório de saída</span><span><b data-checklist-contador>00</b>/32</span></div>
+            <ol class="checklist__lista"><!--@checklist--></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="depoimentos" aria-labelledby="depo-titulo" data-tema="claro">
+        <div class="container cabecalho-secao">
+          <p class="rotulo mono">Quem já passou pela bancada</p>
+          <h2 class="titulo-secao" id="depo-titulo" data-dividir>Nota <em>4,9</em> em mais de duas mil avaliações.</h2>
+        </div>
+        <!--@depoimentos-->
+      </section>
+
+      <section class="faq" id="faq" data-tema="claro" aria-labelledby="faq-titulo">
+        <div class="container faq__grade">
+          <div>
+            <p class="rotulo mono">Dúvidas</p>
+            <h2 class="titulo-secao" id="faq-titulo" data-dividir>Perguntas que <em>todo mundo</em> faz.</h2>
+          </div>
+          <div class="faq__lista"><!--@faq--></div>
+        </div>
+      </section>
+
+      <section class="contato" id="contato" data-tema="escuro" aria-labelledby="contato-titulo">
+        <div class="container">
+          <h2 class="contato__titulo" id="contato-titulo" data-dividir>Traga de manhã. <em>Busque à tarde.</em></h2>
+          <div class="contato__grade">
+            <div class="contato__cartao">
+              <p class="rotulo mono">Endereço</p>
+              <address>{{endereco.rua}}<br />{{endereco.bairro}} · {{endereco.cidade}}/{{endereco.uf}}<br />{{endereco.cep}}</address>
+              <a class="link-seta" href="{{endereco.mapa}}" target="_blank" rel="noopener">Abrir no mapa →</a>
+            </div>
+            <div class="contato__cartao">
+              <p class="rotulo mono">Horários <span class="selo selo--mini" data-status><span class="status-ponto"></span><span data-status-texto>…</span></span></p>
+              <ul class="horarios"><!--@horarios--></ul>
+            </div>
+            <div class="contato__cartao contato__cartao--cta">
+              <p class="rotulo mono">Fale agora</p>
+              <a class="contato__fone" href="tel:+{{whatsapp}}">{{telefoneVisivel}}</a>
+              <a class="botao botao--cheio" data-whats="Olá! Vim pelo site e quero um orçamento." href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener" data-magnetico>Abrir WhatsApp <span class="botao__seta">→</span></a>
+              <a class="link-seta" href="https://instagram.com/{{instagram}}" target="_blank" rel="noopener">@{{instagram}}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rodape" data-tema="escuro">
+      <div class="container">
+        <div class="rodape__marca" aria-hidden="true">{{nome}}<span>Ω</span></div>
+        <div class="rodape__linha">
+          <p>© <span data-ano>2026</span> {{nomeCompleto}}. Todos os direitos reservados.</p>
+          <nav aria-label="Rodapé"><a href="#servicos">Serviços</a><a href="#simulador">Orçamento</a><a href="#faq">FAQ</a><a href="#contato">Contato</a></nav>
+          <p class="rodape__credito mono">site por <a href="https://github.com/renancodando" target="_blank" rel="noopener">RNCWEB</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <a class="fab" data-whats="Olá! Quero um orçamento." href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.7c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.6-.4z"/></svg>
+    </a>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
