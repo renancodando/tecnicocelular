@@ -8,7 +8,9 @@ function modelo(): Plugin {
     servicos: render.renderServicos,
     depoimentos: render.renderDepoimentos,
     faq: render.renderFaq,
-    checklist: render.renderChecklist,
+    modelos: render.renderModelos,
+    problemas: render.renderProblemas,
+    qualidades: render.renderQualidades,
     horarios: render.renderHorarios,
     jsonld: render.renderJsonLd,
   };

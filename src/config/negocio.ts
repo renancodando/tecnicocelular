@@ -9,7 +9,7 @@ export interface Horario {
 export const negocio = {
   nome: 'OHM',
   nomeCompleto: 'OHM Laboratório Mobile',
-  slogan: 'Microeletrônica de precisão para celulares',
+  slogan: 'Laboratório de reparo de celulares em São Paulo',
   descricao:
     'Laboratório de reparo de celulares com microssolda, termografia e peças rastreáveis. Troca de tela, bateria e reparo em placa com diagnóstico gratuito e garantia de 90 dias.',
   url: 'https://ohm-laboratorio.vercel.app',

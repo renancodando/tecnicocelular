@@ -94,11 +94,3 @@ export const marcas: Record<string, { nome: string; modelos: [string, Faixa][] }
     ],
   },
 };
-
-export const ordensDemonstracao: Record<string, { aparelho: string; servico: string; etapa: number; tecnico: string }> = {
-  'OHM-4821': { aparelho: 'iPhone 14', servico: 'Troca de tela', etapa: 3, tecnico: 'Bancada 02' },
-  'OHM-3307': { aparelho: 'Galaxy S24', servico: 'Conector de carga', etapa: 5, tecnico: 'Bancada 04' },
-  'OHM-1150': { aparelho: 'Moto G85', servico: 'Reparo em placa', etapa: 1, tecnico: 'Bancada 01' },
-};
-
-export const etapasOrdem = ['Recebido', 'Diagnóstico', 'Orçamento aprovado', 'Em reparo', 'Testes de qualidade', 'Pronto para retirada'];
