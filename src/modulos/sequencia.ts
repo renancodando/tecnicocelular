@@ -153,6 +153,20 @@ export class Sequencia {
       ctx.drawImage(b, x, y, lado, lado);
       ctx.globalAlpha = 1;
     }
+    // no celular o quadro quadrado não cabe inteiro na altura: as bordas de cima e de baixo somem num degradê
+    if (movel) {
+      const fade = (y0: number, y1: number) => {
+        const g = ctx.createLinearGradient(0, y0, 0, y1);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(1, '#000');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, Math.min(y0, y1) - 1, W, Math.abs(y1 - y0) + 2);
+      };
+      fade(y + lado * 0.8, y + lado);
+      fade(y + lado * 0.1, y);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, y + lado, W, H);
+    }
     const dir = Math.sign(this.alvo - this.atual) || 1;
     for (let d = 1; d <= 3; d++) this.imgs[i0 + d * dir * passo]?.decode?.().catch(() => {});
   }

@@ -31,8 +31,7 @@ async function iniciar() {
   setInterval(statusLoja, 60_000);
   iniciarRolagem();
 
-  // no celular só os quadros pares descem: metade do peso, e a fusão entre vizinhos esconde a diferença
-  const seq = new Sequencia(document.querySelector<HTMLCanvasElement>('.palco')!, QUADROS, base, pequeno ? 2 : 1);
+  const seq = new Sequencia(document.querySelector<HTMLCanvasElement>('.palco')!, QUADROS, base);
   telaViva(seq);
   const minimo = new Promise((r) => setTimeout(r, semMovimento ? 100 : 900));
   const limite = new Promise((r) => setTimeout(r, 9000));
