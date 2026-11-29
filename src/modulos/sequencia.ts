@@ -1,6 +1,12 @@
 // RNCWEB · player de sequência renderizada: o realismo vem do Cycles, o navegador só troca quadro e funde dois vizinhos.
 
-export type Ancoras = Record<string, Record<string, [number, number]>>;
+export interface DadosQuadro {
+  q4?: [number, number][];
+  tv?: number;
+  tb?: number;
+  [ancora: string]: [number, number] | [number, number][] | number | undefined;
+}
+export type Ancoras = Record<string, DadosQuadro>;
 
 export interface Enquadre {
   cx: number;
@@ -10,6 +16,7 @@ export interface Enquadre {
 
 export class Sequencia {
   readonly enquadre: Enquadre = { cx: 0.64, cy: 0.5, escala: 1 };
+  readonly caixa = { x: 0, y: 0, s: 0 };
   private imgs: (HTMLImageElement | null)[];
   private alvo = 0;
   private atual = 0;
@@ -17,14 +24,15 @@ export class Sequencia {
   private dpr = 1;
   private sujo = true;
   private ultimoEnquadre = '';
-  private caixa = { x: 0, y: 0, s: 0 };
+  private largura = 0;
   ancoras: Ancoras = {};
-  aoDesenhar?: () => void;
+  readonly ouvintes: (() => void)[] = [];
 
   constructor(
     private canvas: HTMLCanvasElement,
     readonly total: number,
     private base: string,
+    private passo = 1,
   ) {
     this.imgs = new Array(total).fill(null);
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -42,7 +50,7 @@ export class Sequencia {
       img.decoding = 'async';
       img.onload = () => {
         this.imgs[i] = img;
-        if (Math.abs(i - this.atual) < 3) this.sujo = true;
+        if (Math.abs(i - this.atual) < this.passo * 3) this.sujo = true;
         ok();
       };
       img.onerror = () => ok();
@@ -50,14 +58,15 @@ export class Sequencia {
     });
   }
 
-  // ordem de chegada: quadro 0, depois uma grade cada vez mais fina. Quem rola cedo já vê o filme inteiro em baixa cadência.
+  // grade progressiva: quadro 0, depois cada vez mais fina. Quem rola cedo já vê o filme inteiro em cadência menor.
   async carregar(aoProgresso?: (p: number) => void) {
     const ordem: number[] = [];
     const visto = new Set<number>();
-    for (const passo of [24, 12, 6, 3, 2, 1]) {
-      for (let i = 0; i < this.total; i += passo) if (!visto.has(i)) visto.add(i), ordem.push(i);
+    for (const grade of [32, 16, 8, 4, 2, 1]) {
+      const salto = Math.max(grade, this.passo);
+      for (let i = 0; i < this.total; i += salto) if (i % this.passo === 0 && !visto.has(i)) visto.add(i), ordem.push(i);
     }
-    const essenciais = ordem.filter((i) => i % 12 === 0).length;
+    const essenciais = ordem.filter((i) => i % 16 === 0).length;
     let feitos = 0;
     let fila = 0;
     let liberar: () => void = () => {};
@@ -86,14 +95,20 @@ export class Sequencia {
     this.alvo = Math.max(0, Math.min(this.total - 1, quadro));
   }
 
+  // a barra de endereço do celular muda a altura da janela o tempo todo: só redimensiona de verdade quando a largura muda
+  // ou a altura muda muito, e redesenha na hora para o canvas nunca aparecer limpo (era o "pisca" no celular)
   private redimensionar() {
-    this.dpr = Math.min(devicePixelRatio || 1, 2);
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
-    this.canvas.width = Math.round(w * this.dpr);
-    this.canvas.height = Math.round(h * this.dpr);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    if (w === this.largura && Math.abs(h * dpr - this.canvas.height) < 160 && dpr === this.dpr) return;
+    this.largura = w;
+    this.dpr = dpr;
+    this.canvas.width = Math.round(w * dpr);
+    this.canvas.height = Math.round(h * dpr);
     this.ctx.imageSmoothingQuality = 'high';
-    this.sujo = true;
+    this.desenhar();
+    this.ouvintes.forEach((f) => f());
   }
 
   private vizinho(i: number) {
@@ -105,9 +120,8 @@ export class Sequencia {
   }
 
   quadro(dt: number) {
-    const k = 1 - Math.exp(-dt * 10);
     const antes = this.atual;
-    this.atual += (this.alvo - this.atual) * k;
+    this.atual += (this.alvo - this.atual) * (1 - Math.exp(-dt * 10));
     if (Math.abs(this.alvo - this.atual) < 0.002) this.atual = this.alvo;
     const e = this.enquadre;
     const chave = `${e.cx.toFixed(4)}|${e.cy.toFixed(4)}|${e.escala.toFixed(4)}`;
@@ -115,47 +129,61 @@ export class Sequencia {
     this.ultimoEnquadre = chave;
     this.sujo = false;
     this.desenhar();
-    this.aoDesenhar?.();
+    this.ouvintes.forEach((f) => f());
   }
 
   private desenhar() {
-    const { ctx, canvas } = this;
+    const { ctx, canvas, passo } = this;
     const W = canvas.width;
     const H = canvas.height;
     const movel = canvas.clientWidth <= 860;
-    const lado = (movel ? Math.min(W * 1.12, H * 0.78) : H * 1.02) * this.enquadre.escala;
+    const lado = (movel ? Math.min(W * 1.12, H * 0.74) : H * 1.02) * this.enquadre.escala;
     const x = this.enquadre.cx * W - lado / 2;
     const y = this.enquadre.cy * H - lado / 2;
-    this.caixa = { x: x / this.dpr, y: y / this.dpr, s: lado / this.dpr };
+    Object.assign(this.caixa, { x: x / this.dpr, y: y / this.dpr, s: lado / this.dpr });
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
-    const i0 = Math.floor(this.atual);
-    const t = this.atual - i0;
+    const i0 = Math.floor(this.atual / passo) * passo;
+    const t = (this.atual - i0) / passo;
     const a = this.vizinho(i0);
-    if (a) {
-      ctx.globalAlpha = 1;
-      ctx.drawImage(a, x, y, lado, lado);
-    }
-    const b = t > 0.02 ? this.vizinho(i0 + 1) : null;
+    if (a) ctx.drawImage(a, x, y, lado, lado);
+    const b = t > 0.02 ? this.vizinho(i0 + passo) : null;
     if (b && b !== a) {
       ctx.globalAlpha = t;
       ctx.drawImage(b, x, y, lado, lado);
       ctx.globalAlpha = 1;
     }
-    // pré-decodifica os próximos quadros na direção da rolagem para o drawImage não travar
     const dir = Math.sign(this.alvo - this.atual) || 1;
-    for (let d = 1; d <= 3; d++) this.imgs[i0 + d * dir]?.decode?.().catch(() => {});
+    for (let d = 1; d <= 3; d++) this.imgs[i0 + d * dir * passo]?.decode?.().catch(() => {});
+  }
+
+  private interpolado<T>(ler: (d: DadosQuadro) => T | undefined, misturar: (a: T, b: T, t: number) => T) {
+    const i0 = Math.floor(this.atual);
+    const t = this.atual - i0;
+    const a = this.ancoras[i0] && ler(this.ancoras[i0]);
+    const b = (this.ancoras[Math.min(this.total - 1, i0 + 1)] && ler(this.ancoras[Math.min(this.total - 1, i0 + 1)])) ?? a;
+    if (a === undefined || b === undefined) return null;
+    return misturar(a, b, t);
   }
 
   // posição na tela de um ponto exportado do Blender (coordenadas normalizadas do quadro)
   ponto(nome: string) {
-    const i0 = Math.floor(this.atual);
-    const t = this.atual - i0;
-    const p0 = this.ancoras[i0]?.[nome];
-    const p1 = this.ancoras[Math.min(this.total - 1, i0 + 1)]?.[nome] ?? p0;
-    if (!p0 || !p1) return null;
-    const nx = p0[0] + (p1[0] - p0[0]) * t;
-    const ny = p0[1] + (p1[1] - p0[1]) * t;
-    return { x: this.caixa.x + nx * this.caixa.s, y: this.caixa.y + ny * this.caixa.s };
+    const p = this.interpolado(
+      (d) => d[nome] as [number, number] | undefined,
+      (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] as [number, number],
+    );
+    return p && { x: this.caixa.x + p[0] * this.caixa.s, y: this.caixa.y + p[1] * this.caixa.s };
+  }
+
+  valor(nome: 'tv' | 'tb') {
+    return this.interpolado((d) => d[nome] as number | undefined, (a, b, t) => a + (b - a) * t) ?? 0;
+  }
+
+  cantosTela() {
+    const q = this.interpolado(
+      (d) => d.q4,
+      (a, b, t) => a.map((p, i) => [p[0] + (b[i][0] - p[0]) * t, p[1] + (b[i][1] - p[1]) * t] as [number, number]),
+    );
+    return q && q.map(([x, y]) => [this.caixa.x + x * this.caixa.s, this.caixa.y + y * this.caixa.s] as [number, number]);
   }
 }

@@ -1,10 +1,10 @@
 import { gsap, ScrollTrigger, semMovimento, SplitText } from './movimento';
 import type { Sequencia } from './sequencia';
 
-const TOTAL = 10;
+const TOTAL = 12;
 // roteiro de rolagem → quadro renderizado. Os trechos lentos (reparo, vista explodida, termografia) ganham mais tela.
 const MAPA: [number, number][] = [
-  [0, 0], [1, 24], [1.6, 40], [3.4, 88], [4.3, 112], [5.5, 124], [6.1, 140], [7.4, 160], [8, 172], [9.1, 196], [10, 216],
+  [0, 0], [0.9, 24], [1.7, 48], [3.3, 100], [4.3, 136], [5.4, 152], [6.1, 180], [7.4, 216], [8, 240], [8.6, 264], [9.6, 312], [10.6, 348], [12, 408],
 ];
 
 function quadroDe(u: number) {
@@ -57,10 +57,10 @@ export function historia(seq: Sequencia | null) {
         gsap.set(e, { cx: 0.66, cy: 0.5, escala: 1 });
         // na termografia o texto vai para a direita, então o aparelho desliza para a esquerda
         linha
-          .to(e, { cx: 0.62, duration: 1 }, 1)
-          .to(e, { cx: 0.55, escala: 0.86, duration: 0.4 }, 3.9)
-          .to(e, { cx: 0.36, escala: 1, duration: 0.6 }, 5.5)
-          .to(e, { cx: 0.64, duration: 0.6 }, 7.4);
+          .to(e, { cx: 0.62, duration: 1 }, 0.9)
+          .to(e, { cx: 0.55, escala: 0.86, duration: 0.5 }, 3.8)
+          .to(e, { cx: 0.36, escala: 1, duration: 0.6 }, 5.45)
+          .to(e, { cx: 0.62, duration: 0.6 }, 7.45);
       } else {
         gsap.set(e, { cx: 0.5, cy: 0.37, escala: 1 });
       }
@@ -70,17 +70,17 @@ export function historia(seq: Sequencia | null) {
     linha.set(caps.heroi, { autoAlpha: 0 }, 0.62);
     if (rolar) linha.to(rolar, { opacity: 0, duration: 0.15 }, 0.05);
 
-    entrar(linha, caps.tela, 1.7);
-    sair(linha, caps.tela, 3.3);
-    entrar(linha, caps.anatomia, 4.25);
-    sair(linha, caps.anatomia, 5.4);
+    entrar(linha, caps.tela, 1.75);
+    sair(linha, caps.tela, 3.2);
+    entrar(linha, caps.anatomia, 4.3);
+    sair(linha, caps.anatomia, 5.35);
     entrar(linha, caps.termo, 6.2);
     sair(linha, caps.termo, 7.3);
-    entrar(linha, caps.final, 8.2);
+    entrar(linha, caps.final, 9.7);
 
     ['tela', 'bateria', 'placa', 'cameras', 'bobina'].forEach((nome, i) => {
-      linha!.fromTo(marcadores[nome], { autoAlpha: 0, '--traco': 0 }, { autoAlpha: 1, '--traco': 1, duration: 0.25, ease: 'power2.out' }, 4.35 + i * 0.1);
-      linha!.to(marcadores[nome], { autoAlpha: 0, duration: 0.2 }, 5.4);
+      linha!.fromTo(marcadores[nome], { autoAlpha: 0, '--traco': 0 }, { autoAlpha: 1, '--traco': 1, duration: 0.25, ease: 'power2.out' }, 4.4 + i * 0.1);
+      linha!.to(marcadores[nome], { autoAlpha: 0, duration: 0.2 }, 5.35);
     });
     linha.fromTo(marcadores.curto, { autoAlpha: 0, '--traco': 0 }, { autoAlpha: 1, '--traco': 1, duration: 0.25 }, 6.6).to(marcadores.curto, { autoAlpha: 0, duration: 0.2 }, 7.3);
     linha.set({}, {}, TOTAL);
@@ -141,7 +141,7 @@ function callouts(secao: HTMLElement, marcadores: Record<string, HTMLElement>, s
   });
   const desktop = matchMedia('(min-width: 861px)');
 
-  seq.aoDesenhar = () => {
+  seq.ouvintes.push(() => {
     const ativos: typeof itens = [];
     for (const it of itens) {
       const vis = it.el.style.visibility === 'inherit' || it.el.style.visibility === 'visible';
@@ -176,7 +176,7 @@ function callouts(secao: HTMLElement, marcadores: Record<string, HTMLElement>, s
         it.caminho.setAttribute('d', `M${it.x} ${it.y} L${it.x + dx} ${it.y}`);
       }
     }
-  };
+  });
 }
 
 // RNCWEB · a timeline é tempo de roteiro, não de relógio: 1 unidade = 1 tela de rolagem

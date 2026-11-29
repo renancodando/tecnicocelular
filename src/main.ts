@@ -8,8 +8,9 @@ import { faq, links, navegacao, previas, statusLoja } from './modulos/interface'
 import { contadores, gsap, iniciarRolagem, lenis, revelarTitulos, ScrollTrigger, semMovimento } from './modulos/movimento';
 import { depoimentos, orcamento } from './modulos/orcamento';
 import { Sequencia } from './modulos/sequencia';
+import { telaViva } from './modulos/telaViva';
 
-const QUADROS = 217;
+const QUADROS = 409;
 
 history.scrollRestoration = 'manual';
 scrollTo(0, 0);
@@ -30,7 +31,9 @@ async function iniciar() {
   setInterval(statusLoja, 60_000);
   iniciarRolagem();
 
-  const seq = new Sequencia(document.querySelector<HTMLCanvasElement>('.palco')!, QUADROS, base);
+  // no celular só os quadros pares descem: metade do peso, e a fusão entre vizinhos esconde a diferença
+  const seq = new Sequencia(document.querySelector<HTMLCanvasElement>('.palco')!, QUADROS, base, pequeno ? 2 : 1);
+  telaViva(seq);
   const minimo = new Promise((r) => setTimeout(r, semMovimento ? 100 : 900));
   const limite = new Promise((r) => setTimeout(r, 9000));
   await Promise.race([Promise.all([seq.carregar((p) => avancar(p * 0.95)), seq.carregarAnc('/quadros/ancoras.json')]), limite]);

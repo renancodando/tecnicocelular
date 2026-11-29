@@ -9,7 +9,7 @@ const dez = (v: number) => Math.round(v / 10) * 10;
 const tempo = (m: number) => (m >= 120 ? `até ${Math.round(m / 60) >= 4 ? 24 : Math.round(m / 60)} h` : `${m} min`);
 
 // quadro renderizado que ilustra cada serviço na prévia que segue o cursor
-const previas: Record<string, number> = { tela: 64, bateria: 118, conector: 216, camera: 190, traseira: 176, placa: 150, agua: 138, biometria: 44, software: 216 };
+const previas: Record<string, number> = { tela: 60, bateria: 148, conector: 290, camera: 344, traseira: 320, placa: 204, agua: 186, biometria: 8, software: 16 };
 
 const descricoes: Record<string, string> = {
   tela: 'OLED e LCD, com calibração de cor e toque.',

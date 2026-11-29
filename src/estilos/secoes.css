@@ -6,37 +6,66 @@ main {
 
 .palco {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
   background: #000;
 }
 
-/* grão de filme por cima do render: textura SVG minúscula, animada em saltos para não pesar */
-.historia__fixo::after {
-  content: '';
-  position: absolute;
-  inset: -50%;
-  z-index: 3;
+/* relógio, data e bateria reais projetados sobre o display do render; soma luz como uma tela de verdade */
+.tela-viva {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 1179px;
+  height: 2556px;
+  transform-origin: 0 0;
   pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  animation: grao 0.9s steps(5) infinite;
+  mix-blend-mode: plus-lighter;
+  visibility: hidden;
+  will-change: transform, opacity, filter;
 }
 
-@keyframes grao {
-  20% { transform: translate(-3%, 2%); }
-  40% { transform: translate(2%, -4%); }
-  60% { transform: translate(-4%, -1%); }
-  80% { transform: translate(3%, 3%); }
+.tela-viva svg {
+  display: block;
+  font-family: var(--f-sans);
+  fill: #fff;
+}
+
+.tela-viva .tv-status {
+  font-size: 49.5px;
+  font-weight: 600;
+  fill-opacity: 0.95;
+}
+
+.tela-viva .tv-pct {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.tela-viva .tv-data {
+  font-size: 59px;
+  font-weight: 500;
+  fill-opacity: 0.76;
+}
+
+.tela-viva .tv-hora {
+  font-size: 306.5px;
+  font-weight: 600;
+  letter-spacing: -6px;
+  fill-opacity: 0.95;
 }
 
 /* história: um palco fixo e capítulos que entram e saem conforme a rolagem */
 .historia {
   position: relative;
-  height: 1100svh;
+  height: 1300svh;
 }
 
 .historia__fixo {
@@ -231,7 +260,7 @@ main {
 
 @media (max-width: 860px) {
   .historia {
-    height: 1000svh;
+    height: 1200svh;
   }
   .cap,
   .cap--tela,

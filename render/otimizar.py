@@ -9,7 +9,7 @@ from PIL import Image, ImageFilter
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ORIGEM = os.path.join(AQUI, 'quadros')
 DESTINO = os.path.join(AQUI, '..', 'public', 'quadros')
-TAMANHOS = {'g': (1080, 80), 'p': (720, 76)}
+TAMANHOS = {'g': (1000, 80), 'p': (720, 76)}
 
 
 def tratar(caminho):

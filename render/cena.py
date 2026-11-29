@@ -620,21 +620,26 @@ ROTEIRO = [
     (0, dict(yaw=-40, pitch=9, roll=-5, tela=0, dano=0, reparo=0, faixa=0, explode=0, isolar=0, termo=0, dist=0.5, alvo='centro', fstop=5.6, giro=0)),
     (24, dict(yaw=-30, pitch=7, roll=-4, giro=0.25)),
     (32, dict(dano=0)),
-    (36, dict(dano=1)),
-    (40, dict(yaw=-10, pitch=2, roll=0, tela=1, dist=0.44)),
-    (46, dict(reparo=0, faixa=1)),
-    (74, dict(reparo=1.02, faixa=1, yaw=-6)),
-    (80, dict(faixa=0)),
-    (88, dict(yaw=-6)),
-    (112, dict(yaw=52, pitch=16, roll=-12, explode=1, dist=0.56, giro=0.9)),
-    (124, dict(yaw=58, pitch=18)),
-    (140, dict(yaw=22, pitch=12, roll=-5, isolar=1, alvo='placa', dist=0.22, fstop=4.0)),
-    (152, dict(termo=1.15)),
-    (160, dict(yaw=18)),
-    (172, dict(termo=0, isolar=0, explode=0, yaw=205, pitch=6, roll=3, alvo='centro', dist=0.46, fstop=5.6, tela=0, giro=1.6)),
-    (188, dict(yaw=212, pitch=10, alvo='plato', dist=0.15, fstop=2.2)),
-    (196, dict(yaw=216)),
-    (216, dict(yaw=325, pitch=6, roll=-3, alvo='centro', dist=0.47, fstop=5.6, tela=1, giro=2.2)),
+    (38, dict(dano=1)),
+    (48, dict(yaw=-10, pitch=2, roll=0, tela=1, dist=0.44)),
+    (54, dict(reparo=0, faixa=1)),
+    (86, dict(reparo=1.02, faixa=1, yaw=-6)),
+    (92, dict(faixa=0)),
+    (100, dict(yaw=-4)),
+    # cada movimento grande ganha quadros suficientes para ficar abaixo de ~4° por quadro: é isso que tira o efeito pisca-pisca
+    (136, dict(yaw=52, pitch=16, roll=-12, explode=1, dist=0.56, giro=0.9)),
+    (152, dict(yaw=58, pitch=18)),
+    (180, dict(yaw=22, pitch=12, roll=-5, isolar=1, alvo='placa', dist=0.22, fstop=4.0)),
+    (196, dict(termo=1.15)),
+    (208, dict(yaw=18)),
+    (216, dict(termo=0)),
+    (240, dict(isolar=0, alvo='centro', dist=0.56, fstop=5.6, yaw=52, pitch=16, roll=-12)),
+    (264, dict(explode=0, dist=0.47, yaw=40, pitch=8, roll=-4, giro=1.3)),
+    (312, dict(yaw=205, pitch=6, roll=3, tela=0, giro=1.6)),
+    (336, dict(yaw=212, pitch=10, alvo='plato', dist=0.15, fstop=2.2)),
+    (348, dict(yaw=216)),
+    (372, dict(yaw=262, pitch=8, alvo='centro', dist=0.47, fstop=5.6)),
+    (408, dict(yaw=325, pitch=6, roll=-3, tela=1, giro=2.2)),
 ]
 TOTAL = ROTEIRO[-1][0] + 1
 
@@ -748,6 +753,24 @@ def main():
                 mundo = camadas[cam_]['obj'].matrix_world @ Vector(local)
                 v = world_to_camera_view(cena, camera, mundo)
                 quadro[nome] = [round(v.x, 4), round(1 - v.y, 4)]
+            # tela viva: cantos do display, quanto ela está visível/ligada e o desfoque de foco naquele ponto
+            tela_obj = camadas['tela']['obj']
+            mw = tela_obj.matrix_world
+            tw, th = W - 2 * RB - 2 * 0.0018, H - 2 * RB - 2 * 0.0018
+            cantos = [(-tw / 2, th / 2), (tw / 2, th / 2), (tw / 2, -th / 2), (-tw / 2, -th / 2)]
+            quadro['q4'] = [[round(c, 4) for c in (lambda v: (v.x, 1 - v.y))(world_to_camera_view(cena, camera, mw @ Vector((x, -0.00033, z))))] for x, z in cantos]
+            centro = mw @ Vector((0, -0.00033, 0))
+            normal = (mw.to_3x3() @ Vector((0, -1, 0))).normalized()
+            frente = normal.dot((camera.location - centro).normalized())
+            e = estado(q)
+            vis = max(0.0, min(1.0, (frente - 0.05) / 0.2))
+            quadro['tv'] = round(e['tela'] * (1 - e['isolar']) * vis, 3)
+            olhar = camera.matrix_world.to_3x3() @ Vector((0, 0, -1))
+            d = max(0.01, (centro - camera.location).dot(olhar))
+            f = camera.data.lens / 1000
+            foco = camera.data.dof.focus_distance
+            coc = (f * f / (camera.data.dof.aperture_fstop * max(1e-4, foco - f))) * abs(d - foco) / d
+            quadro['tb'] = round(coc / (camera.data.sensor_width / 1000), 4)
             saida[q] = quadro
         with open(a.ancoras, 'w') as f:
             json.dump(saida, f, separators=(',', ':'))
