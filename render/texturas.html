@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<!-- RNCWEB · gera as texturas usadas pelo Blender. Abrir via servidor local e chamar exportar(). -->
+<style>
+  @font-face { font-family: 'Geist'; src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  body { margin: 0; background: #111; }
+</style>
+</head>
+<body>
+<script>
+const aleatorio = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const sans = '"Geist", system-ui, sans-serif';
+const novo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+
+const pecas = [
+  { id: 'soc', tipo: 'chip', x: 0.38, y: 0.3, w: 0.21, h: 0.25, calor: 0.48 },
+  { id: 'nand', tipo: 'chip', x: 0.13, y: 0.28, w: 0.17, h: 0.21, calor: 0.26 },
+  { id: 'pmic', tipo: 'chip', x: 0.66, y: 0.57, w: 0.11, h: 0.12, calor: 1 },
+  { id: 'carga', tipo: 'chip', x: 0.77, y: 0.26, w: 0.08, h: 0.09, calor: 0.3 },
+  { id: 'audio', tipo: 'chip', x: 0.45, y: 0.66, w: 0.09, h: 0.09, calor: 0.2 },
+  { id: 'rf', tipo: 'blindagem', x: 0.04, y: 0.62, w: 0.3, h: 0.3, calor: 0.22 },
+  { id: 'wlan', tipo: 'blindagem', x: 0.6, y: 0.05, w: 0.32, h: 0.15, calor: 0.18 },
+  { id: 'bat', tipo: 'conector', x: 0.86, y: 0.48, w: 0.09, h: 0.17, calor: 0.12 },
+  { id: 'tela', tipo: 'conector', x: 0.04, y: 0.05, w: 0.15, h: 0.1, calor: 0.1 },
+  { id: 'cam', tipo: 'conector', x: 0.3, y: 0.06, w: 0.13, h: 0.08, calor: 0.1 },
+];
+
+function placa() {
+  const [c, ctx] = novo(2048, 1520); const w = c.width, h = c.height, u = Math.min(w, h), rnd = aleatorio(42);
+  const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0f1f1a'); g.addColorStop(1, '#09140f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = 0; i < 380; i++) {
+    const fino = rnd() > 0.15; ctx.strokeStyle = fino ? 'rgba(46,88,72,0.9)' : 'rgba(70,122,100,0.95)'; ctx.lineWidth = u * (fino ? 0.0016 : 0.0045);
+    let x = rnd() * w, y = rnd() * h; ctx.beginPath(); ctx.moveTo(x, y);
+    for (let s = 0; s < 3 + Math.floor(rnd() * 3); s++) { const p = (0.03 + rnd() * 0.12) * u, d = Math.floor(rnd() * 8) * Math.PI / 4; x += Math.cos(d) * p; y += Math.sin(d) * p; ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+  for (let i = 0; i < 420; i++) { const x = rnd() * w, y = rnd() * h; ctx.fillStyle = '#c29b4f'; ctx.beginPath(); ctx.arc(x, y, u * 0.0038, 0, 7); ctx.fill(); ctx.fillStyle = '#04090a'; ctx.beginPath(); ctx.arc(x, y, u * 0.0016, 0, 7); ctx.fill(); }
+  for (const p of pecas) { const pad = u * 0.006; ctx.fillStyle = p.tipo === 'blindagem' ? '#8d8a83' : '#c29b4f'; ctx.fillRect(p.x * w - pad, p.y * h - pad, p.w * w + pad * 2, p.h * h + pad * 2); }
+  ctx.fillStyle = 'rgba(228,230,224,0.62)'; ctx.font = `500 ${u * 0.014}px monospace`;
+  for (let i = 0; i < 70; i++) { const pr = ['C', 'R', 'L', 'U', 'Q', 'FL', 'J', 'TP'][Math.floor(rnd() * 8)]; ctx.fillText(`${pr}${1000 + Math.floor(rnd() * 8999)}`, rnd() * w, rnd() * h); }
+  return c;
+}
+
+const paleta = [[0, 4, 0, 18], [0.18, 34, 8, 96], [0.38, 128, 18, 150], [0.58, 222, 60, 30], [0.76, 255, 148, 0], [0.9, 255, 230, 80], [1, 255, 255, 240]];
+const corTermica = (t) => { for (let i = 1; i < paleta.length; i++) { const [p1, r1, g1, b1] = paleta[i]; if (t <= p1) { const [p0, r0, g0, b0] = paleta[i - 1]; const k = (t - p0) / (p1 - p0); return [r0 + (r1 - r0) * k, g0 + (g1 - g0) * k, b0 + (b1 - b0) * k]; } } return [255, 255, 240]; };
+function calor() {
+  const [c, ctx] = novo(512, 380); const img = ctx.createImageData(512, 380);
+  for (let j = 0; j < 380; j++) for (let i = 0; i < 512; i++) {
+    const x = i / 512, y = j / 380; let v = 0.08 + 0.025 * Math.sin(x * 11 + y * 7);
+    for (const p of pecas) { const dx = (x - (p.x + p.w / 2)) / (p.w * 0.9), dy = (y - (p.y + p.h / 2)) / (p.h * 0.9); v += p.calor * Math.exp(-(dx * dx + dy * dy)); }
+    const [r, g, b] = corTermica(Math.min(1, v)); const k = (j * 512 + i) * 4; img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0); return c;
+}
+
+function bateria() {
+  const [c, ctx] = novo(1024, 1600);
+  ctx.fillStyle = '#141517'; ctx.fillRect(0, 0, 1024, 1600);
+  ctx.fillStyle = 'rgba(236,236,232,0.92)'; ctx.font = `600 84px ${sans}`; ctx.fillText('Li-ion Polymer', 110, 360);
+  ctx.font = `400 44px ${sans}`; ctx.fillStyle = 'rgba(236,236,232,0.6)';
+  ['3,87 V  ·  3.274 mAh  ·  12,7 Wh', 'Nº de série 26K11-0042-OHM', 'Ciclos 0  ·  Saúde 100%'].forEach((l, i) => ctx.fillText(l, 110, 460 + i * 70));
+  ctx.fillStyle = 'rgba(236,236,232,0.2)'; ctx.fillRect(110, 720, 800, 2);
+  ctx.font = `400 32px ${sans}`; ctx.fillStyle = 'rgba(236,236,232,0.42)';
+  ctx.fillText('Não perfure. Não aqueça acima de 60 °C.', 110, 790); ctx.fillText('Não descarte em lixo comum.', 110, 836);
+  for (let i = 0; i < 64; i++) ctx.fillRect(110 + i * 12, 1300, [3, 4, 7][i % 3], 140);
+  return c;
+}
+
+function bobina() {
+  const [c, ctx] = novo(1024, 1024); ctx.fillStyle = '#16171a'; ctx.fillRect(0, 0, 1024, 1024);
+  for (let r = 500; r > 120; r -= 6) { ctx.strokeStyle = (r / 6) % 2 > 1 ? '#c98450' : '#9d5d33'; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(512, 512, r, 0, 7); ctx.stroke(); }
+  ctx.fillStyle = '#16171a'; ctx.beginPath(); ctx.arc(512, 512, 120, 0, 7); ctx.fill();
+  return c;
+}
+
+function blindagem() {
+  const [c, ctx] = novo(512, 512); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#000'; for (let y = 18; y < 512; y += 28) for (let x = 18 + ((y / 28) % 2) * 14; x < 512; x += 28) { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); }
+  return c;
+}
+
+function trincas(w, h) {
+  const rnd = aleatorio(11); const [ix, iy] = [w * 0.66, h * 0.66]; const raios = [];
+  for (let i = 0; i < 24; i++) {
+    const ang = (i / 24) * Math.PI * 2 + rnd() * 0.25; const pts = [[ix, iy]]; let [x, y, a] = [ix, iy, ang];
+    while (x > -80 && x < w + 80 && y > -80 && y < h + 80 && pts.length < 22) { a += (rnd() - 0.5) * 0.42; const p = w * (0.025 + rnd() * 0.07); x += Math.cos(a) * p; y += Math.sin(a) * p; pts.push([x, y]); }
+    raios.push(pts);
+  }
+  const aneis = [];
+  for (const anel of [1, 2, 3, 5]) for (let i = 0; i < raios.length; i++) { if (rnd() > 0.62) continue; const a = raios[i][anel], b = raios[(i + 1) % raios.length][anel]; if (a && b) aneis.push([a, [(a[0] + b[0]) / 2 + (rnd() - 0.5) * w * 0.03, (a[1] + b[1]) / 2 + (rnd() - 0.5) * w * 0.03], b]); }
+  return { raios, aneis, ix, iy };
+}
+
+function desenharTela(ctx, w, h) {
+  ctx.fillStyle = '#03040a'; ctx.fillRect(0, 0, w, h);
+  ctx.filter = `blur(${w * 0.08}px)`;
+  for (const [x, y, r, cor] of [[0.1, 0.6, 0.6, 'rgba(40,58,140,0.95)'], [1.0, 0.4, 0.55, 'rgba(120,110,150,0.75)'], [0.5, 1.05, 0.62, 'rgba(22,96,172,0.9)'], [0.72, 0.76, 0.32, 'rgba(215,205,195,0.5)'], [0.2, 0.12, 0.38, 'rgba(66,76,120,0.6)']]) {
+    ctx.fillStyle = cor; ctx.beginPath(); ctx.ellipse(x * w, y * h, r * w, r * w * 0.8, 0.4, 0, 7); ctx.fill();
+  }
+  ctx.filter = 'none';
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.font = `600 ${w * 0.042}px ${sans}`; ctx.fillText('10:08', w * 0.1, h * 0.04);
+  for (let i = 0; i < 4; i++) ctx.fillRect(w * (0.71 + i * 0.021), h * (0.034 - i * 0.0036), w * 0.013, h * (0.006 + i * 0.0036));
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = w * 0.0035; ctx.beginPath(); ctx.roundRect(w * 0.815, h * 0.0225, w * 0.082, h * 0.016, w * 0.009); ctx.stroke();
+  ctx.fillRect(w * 0.822, h * 0.026, w * 0.06, h * 0.009);
+  ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = `500 ${w * 0.05}px ${sans}`; ctx.fillText('Sábado, 29 de novembro', w / 2, h * 0.14);
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.font = `600 ${w * 0.26}px ${sans}`; ctx.fillText('10:08', w / 2, h * 0.28); ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255,255,255,0.13)'; for (const x of [0.17, 0.83]) { ctx.beginPath(); ctx.arc(w * x, h * 0.915, w * 0.068, 0, 7); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.beginPath(); ctx.roundRect(w * 0.34, h * 0.977, w * 0.32, h * 0.0045, h * 0.002); ctx.fill();
+}
+
+function telas() {
+  const W = 1179, H = 2556;
+  const [limpa, cl] = novo(W, H); desenharTela(cl, W, H);
+  const [quebrada, cq] = novo(W, H); cq.drawImage(limpa, 0, 0);
+  const t = trincas(W, H);
+  const m = cq.createRadialGradient(t.ix, t.iy, 0, t.ix, t.iy, W * 0.45);
+  m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(0.55, 'rgba(0,0,0,0.97)'); m.addColorStop(0.76, 'rgba(70,0,110,0.6)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+  cq.fillStyle = m; cq.beginPath(); cq.ellipse(t.ix, t.iy + H * 0.04, W * 0.45, H * 0.17, -0.3, 0, 7); cq.fill();
+  for (const [x, cor, l] of [[0.31, '#29ff6a', 0.006], [0.316, '#9dffb8', 0.0016], [0.86, '#ff2bd6', 0.004]]) { cq.fillStyle = cor; cq.fillRect(W * x, 0, W * l, H); }
+  const tr = (ctx, pts, lw, cor) => { ctx.strokeStyle = cor; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
+  for (const r of t.raios) { tr(cq, r, W * 0.005, 'rgba(0,0,0,0.5)'); tr(cq, r, W * 0.002, 'rgba(232,238,255,0.85)'); }
+  for (const a of t.aneis) tr(cq, a, W * 0.0015, 'rgba(225,232,255,0.7)');
+  const [mapa, cm] = novo(W, H); cm.fillStyle = '#000'; cm.fillRect(0, 0, W, H);
+  for (const r of t.raios) tr(cm, r, W * 0.004, '#fff'); for (const a of t.aneis) tr(cm, a, W * 0.003, '#fff');
+  cm.fillStyle = '#fff'; cm.beginPath(); cm.arc(t.ix, t.iy, W * 0.012, 0, 7); cm.fill();
+  return { limpa, quebrada, mapa };
+}
+
+window.exportar = async () => {
+  await document.fonts.load('600 40px Geist'); await document.fonts.ready;
+  const t = telas();
+  const out = { tela_limpa: t.limpa, tela_quebrada: t.quebrada, trincas: t.mapa, placa: placa(), calor: calor(), bateria: bateria(), bobina: bobina(), blindagem: blindagem() };
+  return Object.fromEntries(Object.entries(out).map(([k, c]) => [k, c.toDataURL('image/png')]));
+};
+window.pecas = pecas;
+</script>
+</body>
+</html>

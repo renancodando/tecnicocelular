@@ -1,5 +1,5 @@
 import { linkWhatsapp, negocio } from '../config/negocio';
-import { ScrollTrigger } from './movimento';
+import { gsap, ScrollTrigger } from './movimento';
 
 const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 
@@ -49,6 +49,35 @@ export function navegacao() {
     end: 'max',
     onUpdate: (s) => nav.classList.toggle('nav--oculta', s.direction === 1 && s.scroll() > 300),
   });
+}
+
+// prévia do render seguindo o cursor na lista de reparos (só com mouse; no toque não faz sentido)
+export function previas(base: string) {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const lista = document.querySelector<HTMLElement>('.lista-servicos');
+  if (!lista) return;
+  const caixa = document.createElement('div');
+  caixa.className = 'previa';
+  caixa.innerHTML = '<img alt="" decoding="async" />';
+  document.body.append(caixa);
+  const img = caixa.querySelector('img')!;
+  const x = gsap.quickTo(caixa, 'x', { duration: 0.7, ease: 'power3.out' });
+  const y = gsap.quickTo(caixa, 'y', { duration: 0.7, ease: 'power3.out' });
+  const rot = gsap.quickTo(caixa, 'rotation', { duration: 0.9, ease: 'power3.out' });
+  let ultimoX = 0;
+  lista.addEventListener('pointermove', (e) => {
+    x(e.clientX + 32);
+    y(e.clientY - 150);
+    rot(gsap.utils.clamp(-8, 8, (e.clientX - ultimoX) * 0.6));
+    ultimoX = e.clientX;
+  });
+  $$<HTMLElement>('.servico[data-previa]').forEach((a) =>
+    a.addEventListener('pointerenter', () => {
+      img.src = `${base}${a.dataset.previa}.webp`;
+      caixa.classList.add('visivel');
+    }),
+  );
+  lista.addEventListener('pointerleave', () => caixa.classList.remove('visivel'));
 }
 
 export function faq() {

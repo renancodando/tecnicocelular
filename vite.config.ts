@@ -40,7 +40,6 @@ export default defineConfig({
       output: {
         advancedChunks: {
           groups: [
-            { name: 'three', test: /node_modules[\\/]three/ },
             { name: 'movimento', test: /node_modules[\\/](gsap|lenis)/ },
           ],
         },

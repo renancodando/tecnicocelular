@@ -8,6 +8,9 @@ export const moeda = (v: number) =>
 const dez = (v: number) => Math.round(v / 10) * 10;
 const tempo = (m: number) => (m >= 120 ? `até ${Math.round(m / 60) >= 4 ? 24 : Math.round(m / 60)} h` : `${m} min`);
 
+// quadro renderizado que ilustra cada serviço na prévia que segue o cursor
+const previas: Record<string, number> = { tela: 64, bateria: 118, conector: 216, camera: 190, traseira: 176, placa: 150, agua: 138, biometria: 44, software: 216 };
+
 const descricoes: Record<string, string> = {
   tela: 'OLED e LCD, com calibração de cor e toque.',
   bateria: 'Células novas, saúde reconhecida pelo sistema.',
@@ -25,7 +28,7 @@ export function renderServicos() {
     .map((s, i) => {
       const apartir = dez(s.base * multiplicadorFaixa.entrada * (s.aceitaQualidade ? qualidades.compativel.fator : 1));
       const msg = `Olá! Quero um orçamento de ${s.nome.toLowerCase()}.`;
-      return `<li><a class="servico" href="${linkWhatsapp(msg)}" target="_blank" rel="noopener">
+      return `<li><a class="servico" href="${linkWhatsapp(msg)}" target="_blank" rel="noopener" data-previa="q${String(previas[s.id]).padStart(3, '0')}">
   <span class="servico__num">${String(i + 1).padStart(2, '0')}</span>
   <span class="servico__nome">${s.nome}</span>
   <span class="servico__desc">${descricoes[s.id]}</span>
