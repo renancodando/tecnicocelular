@@ -56,7 +56,11 @@ export function historia(seq: Sequencia | null) {
       if (desktop) {
         gsap.set(e, { cx: 0.66, cy: 0.5, escala: 1 });
         // na termografia o texto vai para a direita, então o aparelho desliza para a esquerda
-        linha.to(e, { cx: 0.62, duration: 1 }, 1).to(e, { cx: 0.36, duration: 0.6 }, 5.6).to(e, { cx: 0.64, duration: 0.6 }, 7.4);
+        linha
+          .to(e, { cx: 0.62, duration: 1 }, 1)
+          .to(e, { cx: 0.55, escala: 0.86, duration: 0.4 }, 3.9)
+          .to(e, { cx: 0.36, escala: 1, duration: 0.6 }, 5.5)
+          .to(e, { cx: 0.64, duration: 0.6 }, 7.4);
       } else {
         gsap.set(e, { cx: 0.5, cy: 0.37, escala: 1 });
       }
