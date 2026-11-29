@@ -148,6 +148,7 @@ main {
   top: 0;
   display: grid;
   gap: 2px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.8);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
